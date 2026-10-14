@@ -22,7 +22,6 @@ export function pageUrl(page: 'vote.html' | 'result.html', pollId: string): stri
   return new URL(`${page}?id=${encodeURIComponent(pollId)}`, window.location.href).href;
 }
 
-/** Busca um elemento que a página garante existir. */
 export function $<T extends HTMLElement = HTMLElement>(selector: string): T {
   const el = document.querySelector<T>(selector);
   if (!el) throw new Error(`Elemento não encontrado: ${selector}`);

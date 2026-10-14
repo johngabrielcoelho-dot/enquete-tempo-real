@@ -2,6 +2,8 @@
 
 Crie uma enquete, compartilhe o link e veja o gráfico de resultados mudar **ao vivo** a cada voto.
 
+Também tem um **quiz no estilo Kahoot**: o apresentador projeta as perguntas, a turma entra com um PIN pelo celular, escolhe um apelido e responde. Quem acerta mais rápido ganha mais pontos, e no fim aparece o pódio.
+
 - **API** (`api/`): Node, Express 5, TypeScript e Socket.IO
 - **Front-end** (`web/`): HTML, CSS, TypeScript, Vite e Chart.js
 
@@ -9,13 +11,18 @@ Crie uma enquete, compartilhe o link e veja o gráfico de resultados mudar **ao 
 enquete-tempo-real/
 ├── api/                 # API REST + Socket.IO (porta 3000)
 │   ├── src/app.ts       # rotas e eventos em tempo real
-│   ├── src/store.ts     # armazenamento (hoje em memória)
+│   ├── src/store.ts     # armazenamento das enquetes (hoje em memória)
+│   ├── src/quiz.ts      # regras do quiz: fases, pontos e ranking (em memória)
+│   ├── src/quizServer.ts # rotas e eventos em tempo real do quiz
 │   ├── src/server.ts    # ponto de entrada
 │   └── test/            # testes (Vitest + Supertest + socket.io-client)
 ├── web/                 # front-end (porta 5173 em dev)
 │   ├── index.html       # tela 1: criar enquete
 │   ├── vote.html        # tela 2: votar (?id=...)
 │   ├── result.html      # tela 3: resultado ao vivo (?id=...)
+│   ├── quiz.html        # quiz: criar as perguntas
+│   ├── host.html        # quiz: tela do apresentador (?id=...)
+│   ├── play.html        # quiz: tela do jogador (?pin=...)
 │   ├── src/             # TypeScript e CSS das telas
 │   └── test/
 ├── HANDOFF.md           # passagem de bastão entre as etapas
@@ -178,3 +185,58 @@ socket.on('connect', async () => {
 });
 socket.on('votes:update', ({ options }) => console.log(options));
 ```
+
+## Quiz (estilo Kahoot)
+
+### Como jogar
+
+1. Em **Quiz**, monte as perguntas (de 1 a 50, cada uma com 2 a 4 respostas) e marque a certa de cada uma.
+2. Ao criar, abre a **tela do apresentador** com um **PIN** de 6 números. Projete essa tela.
+3. Os jogadores abrem **Entrar com PIN** (`/play.html`) e digitam o PIN, ou usam o link copiado da tela do apresentador. Depois escolhem um apelido.
+4. O apresentador clica em **Começar**. Cada pergunta aparece na tela dele e no celular dos jogadores, com as cores e formas do Kahoot (▲ ◆ ● ■).
+5. A pergunta encerra **sozinha quando todos respondem**, ou quando o apresentador clica em **Encerrar respostas**. Não há cronômetro.
+6. Depois de cada pergunta, a tela do apresentador mostra a resposta certa, quantos escolheram cada opção e o placar. O jogador vê **só se acertou ou errou** e quantos pontos ganhou: o celular dele nunca recebe qual é a resposta certa.
+7. No fim, o apresentador mostra o **pódio** e cada jogador vê a própria colocação.
+
+**Pontos:** quem acerta ganha de 1000 pontos (resposta na hora) a 500 pontos (20 segundos ou mais). Errar ou não responder vale 0.
+
+**Quem pode apresentar:** só o navegador que criou o quiz. Ele guarda o `hostToken` no `localStorage`. O jogador fica guardado no `sessionStorage` da aba: se recarregar a página, volta como o mesmo jogador. Em outra aba, entra como um jogador novo.
+
+### API do quiz
+
+#### `POST /api/quizzes`: criar quiz
+
+```json
+{
+  "title": "Revisão de matemática",
+  "questions": [
+    { "text": "Quanto é 7 × 8?", "options": ["54", "56", "64"], "correctOption": 1 }
+  ]
+}
+```
+
+`title` é opcional (padrão: `"Quiz"`). `correctOption` é a **posição** (começando em 0) da resposta certa.
+
+Resposta **201 Created**. O `hostToken` funciona como a senha do apresentador, e só quem cria o recebe:
+
+```json
+{ "id": "…", "pin": "482913", "hostToken": "…" }
+```
+
+Resposta **400 Bad Request** se faltar pergunta, se alguma tiver menos de 2 ou mais de 4 opções ou se `correctOption` for inválido.
+
+#### `GET /api/quizzes/pin/:pin`: achar quiz pelo PIN
+
+Resposta **200 OK** (sem as perguntas): `{ "pin": "482913", "title": "Revisão de matemática", "phase": "lobby" }`. Resposta **404** se o PIN não existir.
+
+### Tempo real do quiz (Socket.IO)
+
+| Direção            | Evento          | Dados |
+| ------------------ | --------------- | ----- |
+| cliente → servidor | `host:join`     | `{ quizId, hostToken }`. O *ack* é `{}`, ou `{ error }` se o token não bater |
+| cliente → servidor | `host:action`   | `{ quizId, hostToken, action }`, com `action` igual a `"start"`, `"close"` ou `"next"` |
+| cliente → servidor | `player:join`   | `{ pin, name }` para entrar ou `{ pin, playerId }` para voltar. O *ack* é `{ playerId }` ou `{ error }` |
+| cliente → servidor | `player:answer` | `{ pin, playerId, option }`, em que `option` é a posição da resposta |
+| servidor → cliente | `quiz:state`    | O estado completo do jogo, enviado a cada mudança. O apresentador e cada jogador recebem **versões diferentes** |
+
+As fases são `lobby` → `question` → `reveal` → (`question` → `reveal` …) → `finished`. Só a versão do apresentador traz `correctIndex`, `counts` e `ranking`, e só na fase `reveal` ou `finished`. A do jogador traz `result: { answered, correct, points }`, a pontuação e a colocação dele.

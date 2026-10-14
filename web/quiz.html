@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Criar quiz</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">Enquete<span>ao vivo</span></a>
+      <nav class="nav">
+        <a href="./">Enquete</a>
+        <a href="quiz.html" aria-current="page">Quiz</a>
+        <a href="play.html">Entrar com PIN</a>
+      </nav>
+    </header>
+
+    <main class="card">
+      <form id="quiz-form" novalidate>
+        <h1>Criar quiz</h1>
+        <p class="muted">
+          Monte as perguntas e marque a resposta certa de cada uma. A turma entra com um PIN e responde pelo celular, e
+          quem acerta mais rápido ganha mais pontos.
+        </p>
+
+        <label class="field">
+          <span>Título</span>
+          <input id="title" type="text" maxlength="80" placeholder="Ex.: Revisão de matemática" />
+        </label>
+
+        <ol id="questions" class="question-list"></ol>
+        <button id="add-question" type="button" class="btn btn-ghost">+ Adicionar pergunta</button>
+
+        <p id="error" class="error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block">Criar quiz e abrir a sala</button>
+      </form>
+    </main>
+
+    <script type="module" src="/src/pages/quiz-create.ts"></script>
+  </body>
+</html>

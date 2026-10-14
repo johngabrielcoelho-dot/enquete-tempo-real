@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Entrar no quiz</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">Enquete<span>ao vivo</span></a>
+      <nav class="nav">
+        <a href="./">Enquete</a>
+        <a href="quiz.html">Quiz</a>
+        <a href="play.html" aria-current="page">Entrar com PIN</a>
+      </nav>
+    </header>
+
+    <main class="card">
+      <form id="pin-form" novalidate hidden>
+        <h1>Entrar no quiz</h1>
+        <label class="field">
+          <span>PIN do jogo</span>
+          <input id="pin" class="pin-input" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Continuar</button>
+      </form>
+
+      <form id="name-form" novalidate hidden>
+        <h1 id="name-title"></h1>
+        <label class="field">
+          <span>Seu apelido</span>
+          <input id="name" type="text" maxlength="20" autocomplete="nickname" placeholder="Ex.: Ana" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Entrar no jogo</button>
+      </form>
+
+      <div id="game" hidden>
+        <div class="stage-head">
+          <strong id="me"></strong>
+          <span id="status" class="status" data-state="connecting">Conectando…</span>
+        </div>
+
+        <section id="wait" hidden>
+          <h1>Você está dentro!</h1>
+          <p class="muted">Procure seu apelido na tela do apresentador e aguarde o jogo começar.</p>
+        </section>
+
+        <section id="answer" hidden>
+          <p id="answer-number" class="muted"></p>
+          <h1 id="answer-text"></h1>
+          <div id="answer-options" class="answer-buttons"></div>
+        </section>
+
+        <section id="sent" hidden>
+          <h1>Resposta enviada!</h1>
+          <p class="muted">Aguarde os outros jogadores.</p>
+        </section>
+
+        <section id="feedback" hidden>
+          <h1 id="feedback-title"></h1>
+          <p id="feedback-points" class="big-number"></p>
+          <p id="feedback-score" class="muted"></p>
+        </section>
+
+        <section id="end" hidden>
+          <h1>Fim de jogo!</h1>
+          <p id="end-rank" class="big-number"></p>
+          <p id="end-score" class="muted"></p>
+          <a class="btn btn-primary btn-block" href="play.html">Entrar em outro quiz</a>
+        </section>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+    </main>
+
+    <script type="module" src="/src/pages/play.ts"></script>
+  </body>
+</html>

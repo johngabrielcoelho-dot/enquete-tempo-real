@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apresentar quiz</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">Enquete<span>ao vivo</span></a>
+      <nav class="nav">
+        <a href="./">Enquete</a>
+        <a href="quiz.html" aria-current="page">Quiz</a>
+        <a href="play.html">Entrar com PIN</a>
+      </nav>
+    </header>
+
+    <main class="card card-wide">
+      <p id="loading" class="muted">Abrindo a sala…</p>
+
+      <section id="denied" hidden>
+        <h1>Não dá para apresentar este quiz</h1>
+        <p class="muted">Só o navegador que criou o quiz pode apresentá-lo.</p>
+        <a class="btn btn-primary" href="quiz.html">Criar um quiz</a>
+      </section>
+
+      <div id="stage" hidden>
+        <div class="stage-head">
+          <span class="muted">PIN <strong id="head-pin" class="head-pin"></strong></span>
+          <span id="status" class="status" data-state="connecting">Conectando…</span>
+        </div>
+
+        <section id="lobby" hidden>
+          <h1 id="lobby-title"></h1>
+          <div class="pin-box">
+            <p class="muted">Entre em <strong id="join-url"></strong> e digite o PIN</p>
+            <p id="pin" class="pin"></p>
+          </div>
+          <div class="share">
+            <input id="play-link" type="text" readonly aria-label="Link para jogar" />
+            <button id="copy-link" type="button" class="btn">Copiar link</button>
+          </div>
+          <h2 id="player-count" class="section-title"></h2>
+          <ul id="players" class="player-chips"></ul>
+          <button id="start" type="button" class="btn btn-primary btn-block">Começar</button>
+        </section>
+
+        <section id="round" hidden>
+          <p id="round-number" class="muted"></p>
+          <h1 id="round-text"></h1>
+          <ol id="round-options" class="answer-tiles"></ol>
+          <p id="round-answered" class="muted"></p>
+          <button id="close" type="button" class="btn btn-primary btn-block">Encerrar respostas</button>
+
+          <div id="scoreboard" hidden>
+            <h2 class="section-title">Placar</h2>
+            <ol id="scoreboard-list" class="ranking"></ol>
+            <button id="next" type="button" class="btn btn-primary btn-block"></button>
+          </div>
+        </section>
+
+        <section id="finished" hidden>
+          <h1>Pódio</h1>
+          <ol id="podium" class="podium"></ol>
+          <ol id="final-list" class="ranking"></ol>
+          <a class="btn btn-primary btn-block" href="quiz.html">Criar outro quiz</a>
+        </section>
+
+        <p id="error" class="error" role="alert" hidden></p>
+      </div>
+    </main>
+
+    <script type="module" src="/src/pages/host.ts"></script>
+  </body>
+</html>

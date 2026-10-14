@@ -65,7 +65,26 @@ npm run build   # gera web/dist/ (HTML/CSS/JS estáticos)
 
 ---
 
+## Extra: quiz no estilo Kahoot ✅
+
+### O que foi feito
+- **API:** `api/src/quiz.ts` tem as regras (fases, pontos e ranking) e `api/src/quizServer.ts` tem as rotas `POST /api/quizzes` e `GET /api/quizzes/pin/:pin` e os eventos do Socket.IO. A enquete não mudou.
+- **Front:** três telas novas. `quiz.html` cria o quiz, `host.html?id=...` é a tela do apresentador (sala de espera com PIN, perguntas, placar e pódio) e `play.html?pin=...` é a tela do jogador. Todas as páginas ganharam um menu no topo (Enquete, Quiz e Entrar com PIN).
+- O jogador **nunca recebe a resposta certa**, só se acertou ou errou. A tela do apresentador mostra a resposta certa depois que a pergunta é encerrada.
+- Testes em `api/test/quiz.test.ts`, inclusive uma partida inteira com dois jogadores pelo Socket.IO.
+- Detalhes de uso, API e eventos no README, seção "Quiz (estilo Kahoot)".
+
+### Provisório ou faltando
+- **Os quizzes ficam só em memória** (`api/src/quiz.ts`) e somem ao reiniciar a API. Como uma partida dura poucos minutos, isso é aceitável por enquanto. Veja a nota para a Pessoa 3 abaixo.
+- Não há cronômetro: a pergunta fecha quando todos respondem ou quando o apresentador encerra.
+- Só o navegador que criou o quiz pode apresentá-lo (o token fica no `localStorage` dele).
+- O estado do jogo fica num processo só. Com mais de uma instância da API, os jogadores de um mesmo quiz precisariam cair na mesma instância.
+
+---
+
 ## O que a Pessoa 3 (Postgres + Docker) precisa saber
+
+> **Quiz:** o estado das partidas fica em `api/src/quiz.ts`, separado do `store.ts`, e não precisa ir para o Postgres nesta etapa. Se quiser guardar os quizzes para reusar, o ponto de troca é `createQuiz`, `getQuiz` e `findByPin`.
 
 ### 1. Trocar a memória pelo Postgres: só `api/src/store.ts` muda
 As três funções do store **já são `async`** e as rotas já usam `await`. Basta reimplementar o arquivo mantendo as mesmas assinaturas:
@@ -118,7 +137,7 @@ Para contar os votos: `SELECT o.id, o.text, COUNT(v.id)::int AS votes FROM optio
 - Em produção, `CORS_ORIGIN` pode ficar no padrão, porque front e API vão estar na mesma origem atrás do Nginx.
 
 ### 3. Docker do front (Nginx)
-- `npm ci && npm run build` gera `web/dist/` com **3 HTMLs estáticos** (`index.html`, `vote.html`, `result.html`) e a pasta `assets/`. Não é SPA, então **não precisa** de fallback para `index.html`.
+- `npm ci && npm run build` gera `web/dist/` com **6 HTMLs estáticos** (`index.html`, `vote.html`, `result.html`, `quiz.html`, `host.html`, `play.html`) e a pasta `assets/`. Não é SPA, então **não precisa** de fallback para `index.html`.
 - **O front sempre chama caminhos relativos** (`/api/...` e `/socket.io/...`). O Nginx precisa repassar esses dois caminhos para a API, **com upgrade de WebSocket** no `/socket.io`. Um esboço:
 
 ```nginx
@@ -146,7 +165,7 @@ server {
 - Não precisa definir `VITE_API_URL`. Ele só serve se a API ficar em outro domínio.
 
 ### 4. Para conferir que tudo continua funcionando
-Depois do `docker compose up`, abra o front, crie uma enquete, abra o resultado em uma aba e vote em outra. O gráfico tem que mudar sozinho. Reinicie os containers e confira se a enquete e os votos continuam lá.
+Depois do `docker compose up`, abra o front, crie uma enquete, abra o resultado em uma aba e vote em outra. O gráfico tem que mudar sozinho. Reinicie os containers e confira se a enquete e os votos continuam lá. Teste também uma partida de quiz: crie em uma aba, entre com o PIN em outra e jogue até o pódio (isso confere o WebSocket pelo Nginx).
 
 ---
 

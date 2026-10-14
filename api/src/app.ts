@@ -3,6 +3,7 @@ import cors from 'cors';
 import http from 'node:http';
 import { Server } from 'socket.io';
 import { createPoll, getPoll, vote } from './store';
+import { registerQuiz } from './quizServer';
 
 export function createServer() {
   const corsOrigin = process.env.CORS_ORIGIN ?? '*';
@@ -64,6 +65,8 @@ export function createServer() {
     io.to(poll.id).emit('votes:update', { pollId: poll.id, options: poll.options });
     res.status(204).end();
   });
+
+  registerQuiz(app, io);
 
   // O Express 5 encaminha para cá qualquer erro lançado nas rotas async (ex.: falha no banco)
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
