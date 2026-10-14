@@ -82,7 +82,7 @@ npm run build   # gera web/dist/ (HTML/CSS/JS estáticos)
 
 ---
 
-## O que a Pessoa 3 (Postgres + Docker) precisa saber
+## Etapa 3 (Postgres + Docker) precisa saber
 
 > **Quiz:** o estado das partidas fica em `api/src/quiz.ts`, separado do `store.ts`, e não precisa ir para o Postgres nesta etapa. Se quiser guardar os quizzes para reusar, o ponto de troca é `createQuiz`, `getQuiz` e `findByPin`.
 
@@ -164,7 +164,7 @@ server {
   (`api` é o nome do serviço no `docker-compose.yml`.)
 - Não precisa definir `VITE_API_URL`. Ele só serve se a API ficar em outro domínio.
 
-### 4. Para conferir que tudo continua funcionando
+### Etapa 4. Para conferir que tudo continua funcionando
 Depois do `docker compose up`, abra o front, crie uma enquete, abra o resultado em uma aba e vote em outra. O gráfico tem que mudar sozinho. Reinicie os containers e confira se a enquete e os votos continuam lá. Teste também uma partida de quiz: crie em uma aba, entre com o PIN em outra e jogue até o pódio (isso confere o WebSocket pelo Nginx).
 
 ---
