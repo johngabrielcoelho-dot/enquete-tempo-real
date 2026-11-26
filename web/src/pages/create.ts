@@ -76,6 +76,9 @@ form.addEventListener('submit', async (event) => {
 
   if (question === '') return showError('Escreva a pergunta.');
   if (options.length < MIN_OPTIONS) return showError('Preencha pelo menos 2 opções.');
+  if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) {
+    return showError('Há opções repetidas. Cada opção deve ser diferente.');
+  }
 
   const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   submit.disabled = true;
